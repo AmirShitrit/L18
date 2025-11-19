@@ -17,3 +17,6 @@ In a main.py file, import the samples file and plot the samples, along with a si
 
 ## Prompt 6
 Re-plot the samples as a 3D log-likelihood function where height and weight are the x and z axes and the obese/not-obese (i.e. the response) is the y axis. then try to fit a sigmoid curve (not a line) using Maximum Likelyhood Estimates, log-loss function and Gradient Descent. Remove the 2D plot - not needed.
+
+## Prompt 7
+Take 50 random samples, and also plot their predicted response using different colors than the real data.

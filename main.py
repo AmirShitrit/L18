@@ -78,6 +78,7 @@ def plot_3d_samples(samples, b0, b1, b2):
     try:
         import matplotlib.pyplot as plt
         from mpl_toolkits.mplot3d import Axes3D
+        import random
 
         obese_heights = [h for h, w, y in samples if y == 1]
         obese_weights = [w for h, w, y in samples if y == 1]
@@ -94,6 +95,15 @@ def plot_3d_samples(samples, b0, b1, b2):
                   c='blue', marker='o', label='Not Obese (0)', alpha=0.6, s=20)
         ax.scatter(obese_heights, obese_labels, obese_weights,
                   c='red', marker='^', label='Obese (1)', alpha=0.6, s=20)
+
+        random_samples = random.sample(samples, 50)
+        pred_heights = [h for h, w, y in random_samples]
+        pred_weights = [w for h, w, y in random_samples]
+        pred_probs = [predict_prob(h, w, b0, b1, b2) for h, w, y in random_samples]
+
+        ax.scatter(pred_heights, pred_probs, pred_weights,
+                  c='yellow', marker='D', edgecolors='black', linewidths=0.5,
+                  label='Predicted (50 samples)', alpha=0.9, s=40)
 
         all_heights = [h for h, w, y in samples]
         all_weights = [w for h, w, y in samples]
