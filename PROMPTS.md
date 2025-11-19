@@ -20,3 +20,6 @@ Re-plot the samples as a 3D log-likelihood function where height and weight are 
 
 ## Prompt 7
 Take 50 random samples, and also plot their predicted response using different colors than the real data.
+
+## Prompt 8
+Generate 50 new samples (like in samples.py but in a test.py file) and plot them on the same chart. However, this time, don't generate the response, but rather try to predict it using the trained model.

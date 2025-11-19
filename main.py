@@ -1,5 +1,6 @@
 import math
 from samples import samples
+from test import test_samples
 
 def sigmoid(z):
     """Compute sigmoid function"""
@@ -105,6 +106,14 @@ def plot_3d_samples(samples, b0, b1, b2):
                   c='yellow', marker='D', edgecolors='black', linewidths=0.5,
                   label='Predicted (50 samples)', alpha=0.9, s=40)
 
+        test_heights = [h for h, w in test_samples]
+        test_weights = [w for h, w in test_samples]
+        test_predictions = [predict_prob(h, w, b0, b1, b2) for h, w in test_samples]
+
+        ax.scatter(test_heights, test_predictions, test_weights,
+                  c='magenta', marker='s', edgecolors='darkmagenta', linewidths=1,
+                  label='Test Set Predictions (50 new samples)', alpha=0.9, s=50)
+
         all_heights = [h for h, w, y in samples]
         all_weights = [w for h, w, y in samples]
         min_h = min(all_heights)
@@ -163,7 +172,7 @@ if __name__ == "__main__":
 
     plot_3d_samples(samples, b0, b1, b2)
 
-    print("\nExample predictions:")
+    print("\nExample predictions from training data:")
     print(f"{'Height':<10} {'Weight':<10} {'Actual':<10} {'Predicted':<12} {'Probability':<12}")
     print("-" * 60)
     for i in range(10):
@@ -171,3 +180,12 @@ if __name__ == "__main__":
         p = predict_prob(h, w, b0, b1, b2)
         pred = 1 if p >= 0.5 else 0
         print(f"{h:<10.1f} {w:<10.1f} {y:<10} {pred:<12} {p:.4f}")
+
+    print("\nTest set predictions (new unseen data):")
+    print(f"{'Height':<10} {'Weight':<10} {'Predicted':<12} {'Probability':<12}")
+    print("-" * 50)
+    for i in range(10):
+        h, w = test_samples[i]
+        p = predict_prob(h, w, b0, b1, b2)
+        pred = 1 if p >= 0.5 else 0
+        print(f"{h:<10.1f} {w:<10.1f} {pred:<12} {p:.4f}")
