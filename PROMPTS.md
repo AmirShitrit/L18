@@ -11,3 +11,6 @@ also, instead of defining the dataset in the csv file, just use a simple array o
 
 ## Prompt 4
 Append all of my last prompts to @PROMPTS.md
+
+## Prompt 5
+In a main.py file, import the samples file and plot the samples, along with a sigmoid function that best separates the samples between obese or not obese. Use Maximum Likelihood Estimates to find the best coefficients for the line (on which the sigmoid operates) that describes the prediction. Don't use sklearn, numpy or any other libraries other than math.
