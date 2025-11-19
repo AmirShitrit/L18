@@ -23,3 +23,9 @@ Take 50 random samples, and also plot their predicted response using different c
 
 ## Prompt 8
 Generate 50 new samples (like in samples.py but in a test.py file) and plot them on the same chart. However, this time, don't generate the response, but rather try to predict it using the trained model.
+
+## Prompt 9
+generate a README.md file that explains what's going on here, including the theory, the samples, etc. Include the image you generated.
+
+## Prompt 10
+Add instructions to the README.md file, explaining how to run this program.
