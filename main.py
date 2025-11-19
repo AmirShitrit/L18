@@ -1,79 +1,67 @@
 import math
 from samples import samples
 
-# Sigmoid function
 def sigmoid(z):
     """Compute sigmoid function"""
     if z >= 0:
         return 1.0 / (1.0 + math.exp(-z))
     else:
-        # For numerical stability with large negative values
         exp_z = math.exp(z)
         return exp_z / (1.0 + exp_z)
 
-# Predict probability using logistic regression
 def predict_prob(height, weight, b0, b1, b2):
     """Predict probability that person is obese given height and weight"""
     z = b0 + b1 * height + b2 * weight
     return sigmoid(z)
 
-# Compute log-likelihood
-def log_likelihood(samples, b0, b1, b2):
-    """Compute log-likelihood of the data given parameters"""
-    ll = 0.0
+def log_loss(samples, b0, b1, b2):
+    """Compute log-loss (negative log-likelihood) of the data given parameters"""
+    loss = 0.0
     for height, weight, y in samples:
         p = predict_prob(height, weight, b0, b1, b2)
-        # Clip probability to avoid log(0)
         p = max(min(p, 0.9999999), 0.0000001)
         if y == 1:
-            ll += math.log(p)
+            loss -= math.log(p)
         else:
-            ll += math.log(1 - p)
-    return ll
+            loss -= math.log(1 - p)
+    return loss
 
-# Compute gradients
 def compute_gradients(samples, b0, b1, b2):
-    """Compute gradients of log-likelihood with respect to parameters"""
+    """Compute gradients for gradient descent on log-loss"""
     grad_b0 = 0.0
     grad_b1 = 0.0
     grad_b2 = 0.0
 
     for height, weight, y in samples:
         p = predict_prob(height, weight, b0, b1, b2)
-        error = y - p
+        error = p - y
         grad_b0 += error
         grad_b1 += error * height
         grad_b2 += error * weight
 
     return grad_b0, grad_b1, grad_b2
 
-# Train logistic regression using gradient ascent (maximize log-likelihood)
 def train_logistic_regression(samples, learning_rate=0.0001, iterations=1000):
-    """Train logistic regression using Maximum Likelihood Estimation"""
-    # Initialize parameters
+    """Train logistic regression using Gradient Descent on log-loss"""
     b0 = 0.0
     b1 = 0.0
     b2 = 0.0
 
-    print("Training logistic regression using Maximum Likelihood Estimation...")
+    print("Training logistic regression using Gradient Descent on log-loss...")
 
     for i in range(iterations):
-        # Compute gradients
         grad_b0, grad_b1, grad_b2 = compute_gradients(samples, b0, b1, b2)
 
-        # Update parameters (gradient ascent)
-        b0 += learning_rate * grad_b0
-        b1 += learning_rate * grad_b1
-        b2 += learning_rate * grad_b2
+        b0 -= learning_rate * grad_b0
+        b1 -= learning_rate * grad_b1
+        b2 -= learning_rate * grad_b2
 
-        # Print progress
         if (i + 1) % 100 == 0:
-            ll = log_likelihood(samples, b0, b1, b2)
-            print(f"Iteration {i + 1}: Log-Likelihood = {ll:.2f}")
+            loss = log_loss(samples, b0, b1, b2)
+            print(f"Iteration {i + 1}: Log-Loss = {loss:.2f}")
 
     return b0, b1, b2
 
-# Evaluate model accuracy
 def evaluate_model(samples, b0, b1, b2):
     """Evaluate model accuracy on samples"""
     correct = 0
@@ -85,58 +73,71 @@ def evaluate_model(samples, b0, b1, b2):
     accuracy = correct / len(samples)
     return accuracy
 
-# Plot the data and decision boundary
-def plot_samples(samples, b0, b1, b2):
-    """Plot samples and sigmoid decision boundary"""
+def plot_3d_samples(samples, b0, b1, b2):
+    """Plot samples and sigmoid surface in 3D"""
     try:
         import matplotlib.pyplot as plt
+        from mpl_toolkits.mplot3d import Axes3D
 
-        # Separate obese and non-obese samples
         obese_heights = [h for h, w, y in samples if y == 1]
         obese_weights = [w for h, w, y in samples if y == 1]
+        obese_labels = [1 for _ in obese_heights]
+
         non_obese_heights = [h for h, w, y in samples if y == 0]
         non_obese_weights = [w for h, w, y in samples if y == 0]
+        non_obese_labels = [0 for _ in non_obese_heights]
 
-        # Plot samples
-        plt.figure(figsize=(10, 6))
-        plt.scatter(non_obese_heights, non_obese_weights, c='blue', label='Not Obese (0)', alpha=0.6)
-        plt.scatter(obese_heights, obese_weights, c='red', label='Obese (1)', alpha=0.6)
+        fig = plt.figure(figsize=(14, 10))
+        ax = fig.add_subplot(111, projection='3d')
 
-        # Plot decision boundary
-        # Decision boundary is where sigmoid(b0 + b1*h + b2*w) = 0.5
-        # This occurs when b0 + b1*h + b2*w = 0
-        # Solving for w: w = -(b0 + b1*h) / b2
+        ax.scatter(non_obese_heights, non_obese_labels, non_obese_weights,
+                  c='blue', marker='o', label='Not Obese (0)', alpha=0.6, s=20)
+        ax.scatter(obese_heights, obese_labels, obese_weights,
+                  c='red', marker='^', label='Obese (1)', alpha=0.6, s=20)
 
-        if b2 != 0:
-            # Get height range
-            all_heights = [h for h, w, y in samples]
-            min_h = min(all_heights)
-            max_h = max(all_heights)
+        all_heights = [h for h, w, y in samples]
+        all_weights = [w for h, w, y in samples]
+        min_h = min(all_heights)
+        max_h = max(all_heights)
+        min_w = min(all_weights)
+        max_w = max(all_weights)
 
-            # Create points for decision boundary
-            h_range = [min_h + i * (max_h - min_h) / 100 for i in range(101)]
-            w_boundary = [-(b0 + b1 * h) / b2 for h in h_range]
+        h_range = [min_h + i * (max_h - min_h) / 50 for i in range(51)]
+        w_range = [min_w + i * (max_w - min_w) / 50 for i in range(51)]
 
-            plt.plot(h_range, w_boundary, 'g-', linewidth=2, label='Decision Boundary')
+        H = []
+        W = []
+        P = []
 
-        plt.xlabel('Height (cm)')
-        plt.ylabel('Weight (kg)')
-        plt.title('Obesity Classification using Logistic Regression')
-        plt.legend()
-        plt.grid(True, alpha=0.3)
-        plt.savefig('obesity_classification.png', dpi=150, bbox_inches='tight')
-        print("\nPlot saved as 'obesity_classification.png'")
+        for h in h_range:
+            for w in w_range:
+                H.append(h)
+                W.append(w)
+                P.append(predict_prob(h, w, b0, b1, b2))
+
+        ax.plot_trisurf(H, P, W, alpha=0.3, color='green',
+                       label='Sigmoid Surface')
+
+        ax.set_xlabel('Height (cm)', fontsize=10)
+        ax.set_ylabel('Obesity (0=No, 1=Yes)', fontsize=10)
+        ax.set_zlabel('Weight (kg)', fontsize=10)
+        ax.set_title('3D Obesity Classification with Sigmoid Surface\nUsing Maximum Likelihood Estimates and Gradient Descent',
+                    fontsize=12)
+        ax.legend(loc='upper left')
+
+        ax.view_init(elev=20, azim=45)
+
+        plt.savefig('obesity_classification_3d.png', dpi=150, bbox_inches='tight')
+        print("\n3D plot saved as 'obesity_classification_3d.png'")
         plt.show()
 
     except ImportError:
         print("\nmatplotlib not available. Skipping plot.")
         print("Install matplotlib to visualize the results: pip install matplotlib")
 
-# Main execution
 if __name__ == "__main__":
     print(f"Loaded {len(samples)} samples")
 
-    # Train the model
     b0, b1, b2 = train_logistic_regression(samples, learning_rate=0.0001, iterations=1000)
 
     print(f"\nTrained coefficients:")
@@ -144,18 +145,14 @@ if __name__ == "__main__":
     print(f"b1 (height coefficient) = {b1:.6f}")
     print(f"b2 (weight coefficient) = {b2:.6f}")
 
-    # Evaluate accuracy
     accuracy = evaluate_model(samples, b0, b1, b2)
     print(f"\nModel accuracy: {accuracy * 100:.2f}%")
 
-    # Final log-likelihood
-    final_ll = log_likelihood(samples, b0, b1, b2)
-    print(f"Final log-likelihood: {final_ll:.2f}")
+    final_loss = log_loss(samples, b0, b1, b2)
+    print(f"Final log-loss: {final_loss:.2f}")
 
-    # Plot results
-    plot_samples(samples, b0, b1, b2)
+    plot_3d_samples(samples, b0, b1, b2)
 
-    # Show example predictions
     print("\nExample predictions:")
     print(f"{'Height':<10} {'Weight':<10} {'Actual':<10} {'Predicted':<12} {'Probability':<12}")
     print("-" * 60)

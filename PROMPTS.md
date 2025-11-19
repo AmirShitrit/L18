@@ -14,3 +14,6 @@ Append all of my last prompts to @PROMPTS.md
 
 ## Prompt 5
 In a main.py file, import the samples file and plot the samples, along with a sigmoid function that best separates the samples between obese or not obese. Use Maximum Likelihood Estimates to find the best coefficients for the line (on which the sigmoid operates) that describes the prediction. Don't use sklearn, numpy or any other libraries other than math.
+
+## Prompt 6
+Re-plot the samples as a 3D log-likelihood function where height and weight are the x and z axes and the obese/not-obese (i.e. the response) is the y axis. then try to fit a sigmoid curve (not a line) using Maximum Likelyhood Estimates, log-loss function and Gradient Descent. Remove the 2D plot - not needed.
